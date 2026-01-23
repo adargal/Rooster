@@ -11,7 +11,7 @@ const server = http.createServer((req, res) => {
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>🌅 משימות הבוקר של אורי</title>
+        <title>🌅 משימות הבוקר של הילדים</title>
         <style>
           * {
             margin: 0;
@@ -317,6 +317,12 @@ const server = http.createServer((req, res) => {
               <div class="kid-name">אגם</div>
               <div class="kid-image">🐘</div>
             </button>
+
+            <button class="kid-button" onclick="selectKid('ilan')">
+              <div class="kid-image">🐬</div>
+              <div class="kid-name">אילן</div>
+              <div class="kid-image">🐬</div>
+            </button>
           </div>
         </div>
 
@@ -399,17 +405,40 @@ const server = http.createServer((req, res) => {
 
           let currentKid = null;
           let inactivityTimer = null;
-          const INACTIVITY_TIMEOUT = 8000; // 3 seconds
+          const INACTIVITY_TIMEOUT = 16000; // 3 seconds
+
+          // Check and perform midnight reset if needed
+          function checkMidnightReset() {
+            const today = new Date().toDateString();
+            const lastResetDate = localStorage.getItem('lastResetDate');
+
+            if (lastResetDate !== today) {
+              // It's a new day, reset all tasks for all kids
+              const kids = ['uri', 'agam', 'ilan'];
+              kids.forEach(kid => {
+                for (let i = 1; i <= 8; i++) {
+                  localStorage.removeItem(kid + '-task-' + i);
+                }
+              });
+
+              // Update the last reset date
+              localStorage.setItem('lastResetDate', today);
+            }
+          }
 
           // Kid selection
           function selectKid(kidName) {
+            // Check for midnight reset before loading kid's tasks
+            checkMidnightReset();
             currentKid = kidName;
 
             // Update title
             if (kidName === 'uri') {
               tasksTitle.textContent = '🌅 משימות הבוקר של אורי';
-            } else {
+            } else if (kidName === 'agam') {
               tasksTitle.textContent = '🌅 משימות הבוקר של אגם';
+            } else if (kidName === 'ilan') {
+              tasksTitle.textContent = '🌅 משימות הבוקר של אילן';
             }
 
             // Flip animation
